@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-motion>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,31 +9,34 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#EDF0F4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0B111A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2F0EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A0F18" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Londres">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="top wrap">
-  <div class="brand">
-    <div>
-      <h1>Londres</h1>
-      <p class="dates">21–24 de diciembre de 2026</p>
+<header class="hero" data-enter>
+  <img class="hero-img" src="img/big-wbridge.jpg" alt="" width="1280" height="853" fetchpriority="high">
+  <div class="hero-shade"></div>
+  <div class="hero-in wrap">
+    <p class="hero-kicker" data-e style="--d:0">21–24 de diciembre de 2026</p>
+    <h1 data-e style="--d:1">Londres</h1>
+    <p class="hero-sub" data-e style="--d:2">Dos días enteros y dos noches de luces, con el mapa y la guía a pie.</p>
+    <div class="hero-row" data-e style="--d:3">
+      <span class="count-pill" id="countdown">Salís mañana</span>
+      <div class="progress">
+        <div class="progress-label"><span>Paradas hechas</span><span id="progress-text">0 de 0</span></div>
+        <div class="bar" role="progressbar" aria-label="Progreso del viaje" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar"><i id="progress-fill"></i></div>
+      </div>
     </div>
-    <span class="count-pill" id="countdown">Salís mañana</span>
-  </div>
-  <div class="progress">
-    <div class="progress-label"><span>Paradas hechas</span><span id="progress-text">0 de 0</span></div>
-    <div class="bar" role="progressbar" aria-label="Progreso del viaje" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar"><i id="progress-fill"></i></div>
   </div>
 </header>
 
@@ -46,22 +49,26 @@
 <main class="wrap">
   <section id="panel-day">
     <div class="seg" id="seg" role="group" aria-label="Vista del día">
-      <button type="button" data-view="list" aria-pressed="true">Lista</button>
-      <button type="button" data-view="map" aria-pressed="false">Mapa y guía</button>
+      <button type="button" data-view="list" aria-pressed="true"><span class="i i-landmark"></span>Plan</button>
+      <button type="button" data-view="map" aria-pressed="false"><span class="i i-nav"></span>Mapa y guía</button>
     </div>
 
     <div id="view-list">
-      <div class="day-head">
-        <div class="day-title">
-          <h2 id="day-title"></h2>
+      <div class="banner" id="banner">
+        <img class="banner-img" id="banner-img" alt="" width="960" height="480" hidden>
+        <div class="banner-shade"></div>
+        <div class="banner-in">
+          <div>
+            <h2 id="day-title"></h2>
+            <p class="day-sub" id="day-sub"></p>
+          </div>
           <span class="day-count" id="day-count"></span>
         </div>
-        <p class="day-sub" id="day-sub"></p>
-        <p class="note" id="day-note" hidden></p>
-        <div class="toolbar">
-          <div class="legend"><i></i><span>Parada</span><i class="big"></i><span>Comida</span></div>
-          <button type="button" class="ghost" id="edit-toggle" aria-pressed="false">Ordenar</button>
-        </div>
+      </div>
+      <p class="note" id="day-note" hidden></p>
+      <div class="toolbar">
+        <div class="legend"><i></i><span>Parada</span><i class="big"></i><span>Comida</span></div>
+        <button type="button" class="ghost" id="edit-toggle" aria-pressed="false">Ordenar</button>
       </div>
 
       <ol class="stops" id="stops"></ol>
@@ -84,7 +91,7 @@
       </form>
 
       <div class="card" id="ideas" hidden>
-        <h4>Ideas para el día libre</h4>
+        <h4>Ideas para sumar</h4>
         <div id="ideas-list"></div>
       </div>
     </div>
@@ -93,12 +100,8 @@
       <div class="mapbox">
         <div id="map" aria-label="Mapa del día"></div>
         <div class="map-fabs">
-          <button type="button" class="fab" id="fab-locate" aria-label="Centrar en mi posición" aria-pressed="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
-          </button>
-          <button type="button" class="fab" id="fab-fit" aria-label="Ver todo el día">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-          </button>
+          <button type="button" class="fab" id="fab-locate" aria-label="Centrar en mi posición" aria-pressed="false"><span class="i i-locate"></span></button>
+          <button type="button" class="fab" id="fab-fit" aria-label="Ver todo el día"><span class="i i-fit"></span></button>
         </div>
       </div>
       <div class="navcard" id="navcard">
@@ -115,31 +118,28 @@
         <p class="nav-instr" id="nav-instr" hidden><span class="turn" id="nav-turn">↑</span><span id="nav-instr-text"></span></p>
         <p class="nav-status" id="nav-status" hidden></p>
         <div class="nav-actions">
-          <button type="button" class="primary" id="nav-enable">Activar ubicación</button>
-          <button type="button" class="btn" id="nav-done">Hecha</button>
-          <a class="btn" id="nav-walk" href="#" target="_blank" rel="noopener">A pie en Maps</a>
-          <a class="btn" id="nav-transit" href="#" target="_blank" rel="noopener">Transporte</a>
+          <button type="button" class="primary" id="nav-enable"><span class="i i-locate"></span>Activar ubicación</button>
+          <button type="button" class="btn" id="nav-done"><span class="i i-check"></span>Hecha</button>
+          <a class="btn" id="nav-walk" href="#" target="_blank" rel="noopener"><span class="i i-foot"></span>A pie</a>
+          <a class="btn" id="nav-transit" href="#" target="_blank" rel="noopener"><span class="i i-train"></span>Transporte</a>
           <button type="button" class="btn" id="nav-skip">Saltar</button>
-          <a class="btn" id="nav-home" href="#" target="_blank" rel="noopener" hidden>Al alojamiento</a>
+          <a class="btn" id="nav-home" href="#" target="_blank" rel="noopener" hidden><span class="i i-home"></span>Al alojamiento</a>
         </div>
       </div>
     </div>
   </section>
 
   <section id="panel-info" hidden>
-    <div class="day-head">
-      <div class="day-title"><h2>Datos del viaje</h2></div>
-      <p class="day-sub">Apuntad aquí lo que vayáis a necesitar a mano. Se guarda en este dispositivo.</p>
+    <div class="page-title">
+      <h2>Datos del viaje</h2>
+      <p>Apuntad aquí lo que vayáis a necesitar a mano. Se guarda solo en este dispositivo.</p>
     </div>
 
     <div class="card info-grid">
       <div class="field">
         <label for="info-lodging">Alojamiento (nombre y dirección)</label>
         <input type="text" id="info-lodging" placeholder="Hotel o apartamento, calle y código postal">
-        <a class="link" id="lodging-map" href="#" hidden target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-          Abrir en Google Maps
-        </a>
+        <a class="link" id="lodging-map" href="#" hidden target="_blank" rel="noopener"><img class="gmaps" src="ui-icons/google-maps.svg" alt="">Abrir en Google Maps</a>
       </div>
       <div class="field">
         <label for="info-out">Vuelo de ida (21 dic)</label>
@@ -175,10 +175,13 @@
       <p class="hint" style="margin-top:0">En el móvil, abrid el menú del navegador y elegid «Añadir a pantalla de inicio». Los marcados y las notas se guardan en cada dispositivo, así que cada móvil tiene los suyos.</p>
     </div>
 
-    <div class="card">
-      <h4>Fotos</h4>
-      <p class="hint" style="margin-top:0">Imágenes de Wikipedia y Wikimedia Commons, con sus licencias libres. Pulsad el nombre para ver el artículo o la licencia para ver la ficha de la foto.</p>
-      <ul class="credits" id="credits"></ul>
+    <div class="card" id="credits-card">
+      <h4>Créditos</h4>
+      <p class="hint" style="margin-top:0">Mapa © colaboradores de OpenStreetMap. Rutas a pie de FOSSGIS. Iconos de Lucide y Google Maps, marcas de sus propietarios.</p>
+      <details class="credits-box">
+        <summary>Fotos de Wikipedia y Wikimedia Commons</summary>
+        <ul class="credits" id="credits"></ul>
+      </details>
     </div>
 
     <div class="card">
@@ -188,6 +191,8 @@
     </div>
   </section>
 </main>
+
+<footer class="foot wrap">Fotos de Wikimedia Commons · Mapa © OpenStreetMap · <button type="button" id="foot-credits">Créditos</button></footer>
 
 <script src="vendor/leaflet.js"></script>
 <script src="media.js"></script>

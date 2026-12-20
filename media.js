@@ -22,7 +22,8 @@ self.LONDRES_MEDIA = {
   "wikiTitle": "Piccadilly Circus",
   "author": "Lily.Smith",
   "license": "CC BY 2.0",
-  "file": "https://commons.wikimedia.org/wiki/File:Picadilly_Circus%2C_London_%289308789313%29.jpg"
+  "file": "https://commons.wikimedia.org/wiki/File:Picadilly_Circus%2C_London_%289308789313%29.jpg",
+  "big": "img/big-piccadilly.jpg"
  },
  "regent": {
   "img": "img/regent.jpg",
@@ -30,7 +31,8 @@ self.LONDRES_MEDIA = {
   "wikiTitle": "Regent Street",
   "author": "Kaihsu at English Wikipedia",
   "license": "CC BY-SA 3.0",
-  "file": "https://commons.wikimedia.org/wiki/File:Regent_Street_20040807.jpg"
+  "file": "https://commons.wikimedia.org/wiki/File:Regent_Street_20040807.jpg",
+  "big": "img/big-regent.jpg"
  },
  "wbridge": {
   "img": "img/wbridge.jpg",
@@ -38,7 +40,8 @@ self.LONDRES_MEDIA = {
   "wikiTitle": "Puente de Westminster",
   "author": "Martin Dunst",
   "license": "CC BY-SA 4.0",
-  "file": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_and_Palace_of_Westminster.jpg"
+  "file": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_and_Palace_of_Westminster.jpg",
+  "big": "img/big-wbridge.jpg"
  },
  "eye": {
   "img": "img/eye.jpg",
@@ -46,7 +49,8 @@ self.LONDRES_MEDIA = {
   "wikiTitle": "London Eye",
   "author": "Khamtran",
   "license": "CC BY-SA 3.0",
-  "file": "https://commons.wikimedia.org/wiki/File:London-Eye-2009.JPG"
+  "file": "https://commons.wikimedia.org/wiki/File:London-Eye-2009.JPG",
+  "big": "img/big-eye.jpg"
  },
  "hungerford": {
   "img": "img/hungerford.jpg",
@@ -150,7 +154,8 @@ self.LONDRES_MEDIA = {
   "wikiTitle": "Big Ben",
   "author": "Ivanmad404",
   "license": "CC BY-SA 4.0",
-  "file": "https://commons.wikimedia.org/wiki/File:Big_Ben_Tower_October_2026_%28cropped%29.jpg"
+  "file": "https://commons.wikimedia.org/wiki/File:Big_Ben_Tower_October_2026_%28cropped%29.jpg",
+  "big": "img/big-abbey.jpg"
  },
  "camdenmkt": {
   "img": "img/camdenmkt.jpg",
@@ -198,7 +203,8 @@ self.LONDRES_MEDIA = {
   "wikiTitle": "Catedral de San Pablo (Londres)",
   "author": "Lewis Hulbert",
   "license": "CC BY-SA 4.0",
-  "file": "https://commons.wikimedia.org/wiki/File:St_Paul%27s_Cathedral%2C_2017-05-27.jpg"
+  "file": "https://commons.wikimedia.org/wiki/File:St_Paul%27s_Cathedral%2C_2017-05-27.jpg",
+  "big": "img/big-stpauls.jpg"
  },
  "city": {
   "img": "img/city.jpg",
@@ -222,7 +228,8 @@ self.LONDRES_MEDIA = {
   "wikiTitle": "Puente de la Torre",
   "author": "Diliff",
   "license": "CC BY-SA 3.0",
-  "file": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_London_Feb_2006.jpg"
+  "file": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_London_Feb_2006.jpg",
+  "big": "img/big-tbridge.jpg"
  },
  "mbridge": {
   "img": "img/mbridge.jpg",

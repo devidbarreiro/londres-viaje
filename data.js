@@ -21,7 +21,7 @@ window.LONDRES_DATA = (function () {
       ]
     },
     d1: {
-      label: '21', dow: 'Lun', title: 'Lunes', sub: 'Tarde-noche de luces en el centro',
+      label: '21', dow: 'Lun', title: 'Lunes', sub: 'Tarde-noche de luces en el centro', cover: 'tbridge', pos: '50% 55%',
       note: { text: 'Llegáis hacia las 19:00, así que esta noche toca paseo, cena y luces de Navidad. Los ángeles de Regent Street y las luces de Covent Garden llevan encendidos desde noviembre. Es un recorrido corto y casi todo en línea: volved pronto, mañana es el día largo.' },
       stops: [
         { id: 'm-01', t: 'Llegada desde Stansted', time: '19:00', d: 'Del aeropuerto al centro en tren y metro.', n: 'Stansted Express hasta Liverpool Street (unos 50 minutos, sale cada 15) y de ahí metro hasta el alojamiento. Se paga con tarjeta sin contacto.', map: false },
@@ -36,7 +36,7 @@ window.LONDRES_DATA = (function () {
       ]
     },
     d2: {
-      label: '22', dow: 'Mar', title: 'Martes', sub: 'South Kensington, Westminster y el río',
+      label: '22', dow: 'Mar', title: 'Martes', sub: 'South Kensington, Westminster y el río', cover: 'abbey', pos: '50% 40%',
       note: { text: 'Primer día completo, con el plan de Rober. Anochece sobre las 16:00, así que Westminster y el London Eye los veréis ya con luces. El Natural History Museum abre de 10:00 a 17:50 (última entrada 17:30).' },
       stops: [
         { id: 't-01', t: 'Metro a South Kensington', m: 'southken', d: 'Barrio de los museos, con calles de casas victorianas blancas.', n: 'La línea Piccadilly llega directa desde el centro: Covent Garden, Leicester Square y Piccadilly Circus están en ella. Rober proponía el bus 74.', transit: true, ll: [51.49421, -0.17506], map: 'South Kensington Station, London' },
@@ -55,7 +55,7 @@ window.LONDRES_DATA = (function () {
       ]
     },
     d3: {
-      label: '23', dow: 'Mié', title: 'Miércoles', sub: 'Camden, Notting Hill y la City',
+      label: '23', dow: 'Mié', title: 'Miércoles', sub: 'Camden, Notting Hill y la City', cover: 'stpauls', pos: '50% 40%',
       note: { warn: true, text: 'Último día completo y mañana salís de madrugada: cenad pronto, haced las maletas antes de dormir y poned alarma. Anochece sobre las 16:00.' },
       stops: [
         { id: 'w-01', t: 'Camden', m: 'camden', d: 'Barrio alternativo de música, tiendas y puestos callejeros junto al canal.', n: 'Metro o bus. Pulsad «Transporte» para ver la mejor opción desde donde estéis. Rober proponía el bus 27.', transit: true, ll: [51.5394, -0.14156], map: 'Camden Town, London' },
@@ -79,7 +79,7 @@ window.LONDRES_DATA = (function () {
       ]
     },
     d4: {
-      label: '24', dow: 'Jue', title: 'Jueves', sub: 'Madrugada: al aeropuerto',
+      label: '24', dow: 'Jue', title: 'Jueves', sub: 'Madrugada: al aeropuerto', cover: 'eye', pos: '50% 45%',
       note: { warn: true, text: 'Salís sobre las 4:00 y no hay metro a esa hora entre semana (el Night Tube suele funcionar solo viernes y sábados). Decidid y reservad el transporte esta noche o mañana, no a las 4 de la mañana.' },
       stops: [
         { id: 'th-1', t: 'Maletas hechas y alarma puesta', n: 'Dejadlo todo listo el miércoles por la noche.', map: false },

@@ -18,6 +18,7 @@
   var state = load();
   var els = {};
   var resetTimer = null;
+  var animateNext = true;   // the day's line draws itself when a day opens, not on every tick
 
   function defaults() {
     return { done: {}, skip: {}, custom: {}, order: {}, info: {}, target: {}, tab: null, view: 'list', edit: false, tracking: false };
@@ -148,15 +149,22 @@
 
   /* ---------- rendering ---------- */
 
-  function pinIcon() {
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
-  }
+  var TAG_ICON = { comida: 'i-food', luces: 'i-spark', pago: 'i-ticket' };
 
   function tagsHTML(tags) {
     if (!tags || !tags.length) return '';
     return '<div class="tags">' + tags.map(function (t) {
-      return '<span class="tag ' + esc(t) + '">' + esc(t) + '</span>';
+      var icon = TAG_ICON[t] ? '<span class="i ' + TAG_ICON[t] + '"></span>' : '';
+      return '<span class="tag ' + esc(t) + '">' + icon + esc(t) + '</span>';
     }).join('') + '</div>';
+  }
+
+  function photoHTML(photo) {
+    return '<div class="photo"><img src="' + esc(photo.img) + '" alt="" width="108" height="82" loading="lazy" decoding="async"></div>';
+  }
+
+  function mapsLink(q) {
+    return '<a class="link" href="' + MAPS_SEARCH + encodeURIComponent(q) + '" target="_blank" rel="noopener"><img class="gmaps" src="ui-icons/google-maps.svg" alt="">Google Maps</a>';
   }
 
   function stopHTML(s, index, total, targetId) {
@@ -168,10 +176,11 @@
     var tags = s.tags || [];
     if (s.custom && !s.ll && s.geoFailed) tags = tags.concat(['sin ubicación']);
     var photo = s.m && MEDIA[s.m];
-    var h = '<li class="' + cls + '" data-id="' + esc(s.id) + '">';
+    var h = '<li class="' + cls + '" data-id="' + esc(s.id) + '" style="--i:' + Math.min(index, 14) + '">';
     h += '<button type="button" class="dot" data-act="done" aria-pressed="' + isDone + '" aria-label="Marcar «' + esc(s.t) + '» como hecha"' + (isSkip ? ' disabled' : '') + '></button>';
     h += '<div class="stop-body"><div class="stop-row"><div class="stop-text"><h3>';
     if (s.bus) h += '<span class="bus"><i>BUS</i>' + esc(s.bus) + '</span>';
+    else if (s.transit) h += '<span class="bus metro"><span class="i i-train"></span></span>';
     h += '<span>' + esc(s.t) + '</span>';
     if (s.time) h += '<span class="time">' + esc(s.time) + '</span>';
     h += '</h3>';
@@ -179,10 +188,10 @@
     if (s.n) h += '<p class="tip">' + esc(s.n) + '</p>';
     h += tagsHTML(tags);
     h += '</div>';
-    if (photo) h += '<img class="thumb" src="' + esc(photo.img) + '" alt="" width="96" height="72" loading="lazy">';
+    if (photo) h += photoHTML(photo);
     h += '</div><div class="actions">';
-    if (s.ll && !isSkip) h += '<button type="button" class="link go" data-act="go">' + pinIcon() + 'Guiarme</button>';
-    if (q) h += '<a class="link" href="' + MAPS_SEARCH + encodeURIComponent(q) + '" target="_blank" rel="noopener">Google Maps</a>';
+    if (s.ll && !isSkip) h += '<button type="button" class="link go" data-act="go"><span class="i i-nav"></span>Guiarme</button>';
+    if (q) h += mapsLink(q);
     h += '<button type="button" class="link" data-act="skip">' + (isSkip ? 'Recuperar' : 'Saltar') + '</button>';
     if (state.edit) {
       h += '<span class="edit-tools">';
@@ -248,9 +257,9 @@
     if (els.ideas.hidden) return;
     els.ideasList.innerHTML = open.map(function (i) {
       var photo = i.m && MEDIA[i.m];
-      var link = i.map ? '<a class="link" href="' + MAPS_SEARCH + encodeURIComponent(i.ll ? i.ll[0] + ',' + i.ll[1] : i.map) + '" target="_blank" rel="noopener">Google Maps</a>' : '';
+      var link = i.map ? mapsLink(i.ll ? i.ll[0] + ',' + i.ll[1] : i.map) : '';
       return '<div class="idea">' +
-        (photo ? '<img class="thumb" src="' + esc(photo.img) + '" alt="" width="96" height="72" loading="lazy">' : '') +
+        (photo ? photoHTML(photo) : '') +
         '<div class="idea-text"><h5>' + esc(i.t) + '</h5><p>' + esc(i.d) + '</p>' + (i.n ? '<p class="tip">' + esc(i.n) + '</p>' : '') + tagsHTML(i.tags) + link + '</div>' +
         '<button type="button" class="primary" data-idea="' + esc(i.id) + '">Añadir</button></div>';
     }).join('');
@@ -259,6 +268,13 @@
   function renderList(tab) {
     var day = DAYS[tab];
     els.dayTitle.textContent = day.title + (day.dow ? ' ' + day.label : '');
+    var cover = day.cover && MEDIA[day.cover] && MEDIA[day.cover].big;
+    els.banner.classList.toggle('no-img', !cover);
+    els.bannerImg.hidden = !cover;
+    if (cover) {
+      if (els.bannerImg.getAttribute('src') !== cover) els.bannerImg.src = cover;
+      els.bannerImg.style.objectPosition = day.pos || '50% 50%';
+    }
     els.daySub.textContent = day.sub;
     var counts = dayCounts(tab);
     els.dayCount.textContent = counts.done + '/' + counts.total;
@@ -279,6 +295,8 @@
     } else {
       els.stops.innerHTML = list.map(function (s, i) { return stopHTML(s, i, list.length, target && target.id); }).join('');
     }
+    els.stops.classList.toggle('draw', animateNext);
+    animateNext = false;
     els.addHeading.textContent = 'Añadir parada al ' + day.title.toLowerCase();
     renderIdeas(tab);
   }
@@ -319,6 +337,7 @@
   }
 
   function setTab(id) {
+    animateNext = true;
     state.tab = id;
     save();
     render();
@@ -494,6 +513,8 @@
       seg: document.getElementById('seg'),
       viewList: document.getElementById('view-list'),
       viewMap: document.getElementById('view-map'),
+      banner: document.getElementById('banner'),
+      bannerImg: document.getElementById('banner-img'),
       dayTitle: document.getElementById('day-title'),
       daySub: document.getElementById('day-sub'),
       dayCount: document.getElementById('day-count'),
@@ -520,6 +541,7 @@
       var b = e.target.closest('[data-view]');
       if (!b) return;
       state.view = b.getAttribute('data-view');
+      animateNext = true;
       save();
       render();
       window.scrollTo(0, 0);
@@ -533,6 +555,10 @@
       render();
     });
     els.reset.addEventListener('click', onReset);
+    document.getElementById('foot-credits').addEventListener('click', function () {
+      setTab('info');
+      document.getElementById('credits-card').scrollIntoView();
+    });
 
     window.Nav.init(api);
     setupInfo();
