@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Viaje a Londres</title>
+<meta name="description" content="Plan del viaje a Londres del 21 al 24 de diciembre, con mapa y guía a pie desde tu ubicación">
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#EDF0F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B111A" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Londres">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top wrap">
+  <div class="brand">
+    <div>
+      <h1>Londres</h1>
+      <p class="dates">21–24 de diciembre de 2026</p>
+    </div>
+    <span class="count-pill" id="countdown">Salís mañana</span>
+  </div>
+  <div class="progress">
+    <div class="progress-label"><span>Paradas hechas</span><span id="progress-text">0 de 0</span></div>
+    <div class="bar" role="progressbar" aria-label="Progreso del viaje" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar"><i id="progress-fill"></i></div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Días del viaje" id="tabs-nav">
+  <div class="wrap">
+    <div class="tabs-row" role="tablist" id="tabs"></div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section id="panel-day">
+    <div class="seg" id="seg" role="group" aria-label="Vista del día">
+      <button type="button" data-view="list" aria-pressed="true">Lista</button>
+      <button type="button" data-view="map" aria-pressed="false">Mapa y guía</button>
+    </div>
+
+    <div id="view-list">
+      <div class="day-head">
+        <div class="day-title">
+          <h2 id="day-title"></h2>
+          <span class="day-count" id="day-count"></span>
+        </div>
+        <p class="day-sub" id="day-sub"></p>
+        <p class="note" id="day-note" hidden></p>
+        <div class="toolbar">
+          <div class="legend"><i></i><span>Parada</span><i class="big"></i><span>Comida</span></div>
+          <button type="button" class="ghost" id="edit-toggle" aria-pressed="false">Ordenar</button>
+        </div>
+      </div>
+
+      <ol class="stops" id="stops"></ol>
+
+      <form class="card" id="add-form" autocomplete="off">
+        <h4 id="add-heading">Añadir parada</h4>
+        <div class="add-row">
+          <div class="field" style="flex: 1 1 200px;">
+            <label for="add-title">Sitio o plan</label>
+            <input type="text" id="add-title" placeholder="Por ejemplo, Borough Market" maxlength="80">
+          </div>
+          <div class="field" style="flex: 0 0 112px;">
+            <label for="add-time">Hora</label>
+            <input type="time" id="add-time">
+          </div>
+        </div>
+        <p class="hint" id="add-error" hidden>Escribe el nombre del sitio.</p>
+        <p class="hint">Se busca su ubicación en Londres para ponerlo en el mapa.</p>
+        <div style="margin-top: 12px;"><button type="submit" class="primary" id="add-submit">Añadir al final</button></div>
+      </form>
+
+      <div class="card" id="ideas" hidden>
+        <h4>Ideas para el día libre</h4>
+        <div id="ideas-list"></div>
+      </div>
+    </div>
+
+    <div id="view-map" hidden>
+      <div class="mapbox">
+        <div id="map" aria-label="Mapa del día"></div>
+        <div class="map-fabs">
+          <button type="button" class="fab" id="fab-locate" aria-label="Centrar en mi posición" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          </button>
+          <button type="button" class="fab" id="fab-fit" aria-label="Ver todo el día">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="navcard" id="navcard">
+        <div class="nav-main">
+          <div class="compass idle" id="compass" aria-hidden="true">
+            <svg viewBox="0 0 40 40" id="compass-arrow"><path d="M20 3 L32 33 L20 26 L8 33 Z"/></svg>
+          </div>
+          <div class="nav-text">
+            <p class="nav-kicker" id="nav-kicker">Siguiente parada</p>
+            <h3 id="nav-title">—</h3>
+            <p class="nav-meta" id="nav-meta"></p>
+          </div>
+        </div>
+        <p class="nav-instr" id="nav-instr" hidden><span class="turn" id="nav-turn">↑</span><span id="nav-instr-text"></span></p>
+        <p class="nav-status" id="nav-status" hidden></p>
+        <div class="nav-actions">
+          <button type="button" class="primary" id="nav-enable">Activar ubicación</button>
+          <button type="button" class="btn" id="nav-done">Hecha</button>
+          <a class="btn" id="nav-walk" href="#" target="_blank" rel="noopener">A pie en Maps</a>
+          <a class="btn" id="nav-transit" href="#" target="_blank" rel="noopener">Transporte</a>
+          <button type="button" class="btn" id="nav-skip">Saltar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-info" hidden>
+    <div class="day-head">
+      <div class="day-title"><h2>Datos del viaje</h2></div>
+      <p class="day-sub">Apuntad aquí lo que vayáis a necesitar a mano. Se guarda en este dispositivo.</p>
+    </div>
+
+    <div class="card info-grid">
+      <div class="field">
+        <label for="info-lodging">Alojamiento (nombre y dirección)</label>
+        <input type="text" id="info-lodging" placeholder="Hotel o apartamento, calle y código postal">
+        <a class="link" id="lodging-map" href="#" hidden target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+          Abrir en Google Maps
+        </a>
+      </div>
+      <div class="field">
+        <label for="info-out">Vuelo de ida (21 dic)</label>
+        <input type="text" id="info-out" placeholder="Hora, número de vuelo, terminal">
+      </div>
+      <div class="field">
+        <label for="info-back">Vuelo de vuelta (24 dic, por la mañana)</label>
+        <input type="text" id="info-back" placeholder="Hora, número de vuelo, aeropuerto">
+      </div>
+      <div class="field">
+        <label for="info-notes">Notas</label>
+        <textarea id="info-notes" placeholder="Reservas, códigos, teléfonos"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4>Buses del plan</h4>
+      <ul class="bus-list">
+        <li><span class="bus"><i>BUS</i>74</span><span>A South Kensington (día 1)</span></li>
+        <li><span class="bus"><i>BUS</i>27</span><span>A Camden (día 2)</span></li>
+        <li><span class="bus"><i>BUS</i>31</span><span>De Camden a Notting Hill (día 2)</span></li>
+      </ul>
+      <p class="hint">Son las líneas que os pasó Rober. En el mapa, el botón «Transporte» abre Google Maps con los buses y metros en tiempo real desde donde estéis.</p>
+    </div>
+
+    <div class="card">
+      <h4>Cómo funciona el mapa</h4>
+      <p class="hint" style="margin-top:0">La guía a pie usa vuestra ubicación y una ruta peatonal de OpenStreetMap. Si no hay internet, sigue mostrando distancia y dirección en línea recta. Las paradas marcadas «aprox» están en una posición orientativa: buscad el nombre en Maps al llegar.</p>
+    </div>
+
+    <div class="card">
+      <h4>Instalar como app</h4>
+      <p class="hint" style="margin-top:0">En el móvil, abrid el menú del navegador y elegid «Añadir a pantalla de inicio». Los marcados y las notas se guardan en cada dispositivo, así que cada móvil tiene los suyos.</p>
+    </div>
+
+    <div class="card">
+      <h4>Empezar de cero</h4>
+      <p class="hint" style="margin-top:0">Borra las paradas marcadas, saltadas y añadidas, y los datos de arriba.</p>
+      <div style="margin-top: 12px;"><button type="button" class="ghost danger" id="reset">Borrar todo</button></div>
+    </div>
+  </section>
+</main>
+
+<script src="vendor/leaflet.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="nav.js"></script>
+<script>window.Londres.start();</script>
+</body>
+</html>
