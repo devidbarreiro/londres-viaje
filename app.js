@@ -4,8 +4,9 @@
 
   var DAYS = window.LONDRES_DATA.DAYS;
   var IDEAS = window.LONDRES_DATA.IDEAS;
-  var STORAGE_KEY = 'londres-2026-v2';
-  var OLD_STORAGE_KEY = 'londres-2026-v1';
+  var MEDIA = window.LONDRES_MEDIA || {};
+  var STORAGE_KEY = 'londres-2026-v3';
+  var OLD_STORAGE_KEY = 'londres-2026-v2';
   var TRIP_START = new Date(2026, 11, 21);
   var DAY_MS = 86400000;
   var MAPS_SEARCH = 'https://www.google.com/maps/search/?api=1&query=';
@@ -166,16 +167,20 @@
     var cls = 'stop' + (isMeal ? ' meal' : '') + (isDone ? ' done' : '') + (isSkip ? ' skipped' : '') + (s.id === targetId ? ' is-target' : '');
     var tags = s.tags || [];
     if (s.custom && !s.ll && s.geoFailed) tags = tags.concat(['sin ubicación']);
+    var photo = s.m && MEDIA[s.m];
     var h = '<li class="' + cls + '" data-id="' + esc(s.id) + '">';
     h += '<button type="button" class="dot" data-act="done" aria-pressed="' + isDone + '" aria-label="Marcar «' + esc(s.t) + '» como hecha"' + (isSkip ? ' disabled' : '') + '></button>';
-    h += '<div class="stop-body"><h3>';
+    h += '<div class="stop-body"><div class="stop-row"><div class="stop-text"><h3>';
     if (s.bus) h += '<span class="bus"><i>BUS</i>' + esc(s.bus) + '</span>';
     h += '<span>' + esc(s.t) + '</span>';
     if (s.time) h += '<span class="time">' + esc(s.time) + '</span>';
     h += '</h3>';
-    if (s.n) h += '<p>' + esc(s.n) + '</p>';
+    if (s.d) h += '<p class="desc">' + esc(s.d) + '</p>';
+    if (s.n) h += '<p class="tip">' + esc(s.n) + '</p>';
     h += tagsHTML(tags);
-    h += '<div class="actions">';
+    h += '</div>';
+    if (photo) h += '<img class="thumb" src="' + esc(photo.img) + '" alt="" width="96" height="72" loading="lazy">';
+    h += '</div><div class="actions">';
     if (s.ll && !isSkip) h += '<button type="button" class="link go" data-act="go">' + pinIcon() + 'Guiarme</button>';
     if (q) h += '<a class="link" href="' + MAPS_SEARCH + encodeURIComponent(q) + '" target="_blank" rel="noopener">Google Maps</a>';
     h += '<button type="button" class="link" data-act="skip">' + (isSkip ? 'Recuperar' : 'Saltar') + '</button>';
@@ -227,21 +232,33 @@
     }).join('');
   }
 
+  function usedIdeas() {
+    var used = [];
+    Object.keys(state.custom).forEach(function (d) {
+      (state.custom[d] || []).forEach(function (c) { if (c.ideaId) used.push(c.ideaId); });
+    });
+    return used;
+  }
+
   function renderIdeas(dayId) {
-    if (dayId !== 'd3') { els.ideas.hidden = true; return; }
-    var used = (state.custom.d3 || []).map(function (c) { return c.ideaId; });
+    var allowed = dayId === 'd1' || dayId === 'd2' || dayId === 'd3';
+    var used = usedIdeas();
     var open = IDEAS.filter(function (i) { return used.indexOf(i.id) === -1; });
-    els.ideas.hidden = open.length === 0;
+    els.ideas.hidden = !allowed || open.length === 0;
+    if (els.ideas.hidden) return;
     els.ideasList.innerHTML = open.map(function (i) {
+      var photo = i.m && MEDIA[i.m];
       var link = i.map ? '<a class="link" href="' + MAPS_SEARCH + encodeURIComponent(i.ll ? i.ll[0] + ',' + i.ll[1] : i.map) + '" target="_blank" rel="noopener">Google Maps</a>' : '';
-      return '<div class="idea"><div><h5>' + esc(i.t) + '</h5><p>' + esc(i.n) + '</p>' + tagsHTML(i.tags) + link + '</div>' +
+      return '<div class="idea">' +
+        (photo ? '<img class="thumb" src="' + esc(photo.img) + '" alt="" width="96" height="72" loading="lazy">' : '') +
+        '<div class="idea-text"><h5>' + esc(i.t) + '</h5><p>' + esc(i.d) + '</p>' + (i.n ? '<p class="tip">' + esc(i.n) + '</p>' : '') + tagsHTML(i.tags) + link + '</div>' +
         '<button type="button" class="primary" data-idea="' + esc(i.id) + '">Añadir</button></div>';
     }).join('');
   }
 
   function renderList(tab) {
     var day = DAYS[tab];
-    els.dayTitle.textContent = day.title + (day.dow ? ' · ' + day.dow + ' ' + day.label + ' dic' : '');
+    els.dayTitle.textContent = day.title + (day.dow ? ' ' + day.label : '');
     els.daySub.textContent = day.sub;
     var counts = dayCounts(tab);
     els.dayCount.textContent = counts.done + '/' + counts.total;
@@ -327,6 +344,8 @@
       time: data.time || '',
       n: data.n || '',
       tags: data.tags || [],
+      d: data.d || '',
+      m: data.m,
       map: data.map,
       ll: data.ll,
       approx: data.approx,
@@ -415,7 +434,7 @@
     if (!btn) return;
     var idea = IDEAS.filter(function (i) { return i.id === btn.getAttribute('data-idea'); })[0];
     if (!idea) return;
-    addCustom('d3', { t: idea.t, n: idea.n, tags: idea.tags, map: idea.map, ll: idea.ll, approx: idea.approx, ideaId: idea.id });
+    addCustom(currentTab(), { t: idea.t, d: idea.d, n: idea.n, tags: idea.tags, m: idea.m, map: idea.map, ll: idea.ll, approx: idea.approx, ideaId: idea.id });
     save();
     render();
   }
@@ -489,6 +508,7 @@
       ideas: document.getElementById('ideas'),
       ideasList: document.getElementById('ideas-list'),
       lodgingMap: document.getElementById('lodging-map'),
+      credits: document.getElementById('credits'),
       reset: document.getElementById('reset')
     };
 
@@ -516,6 +536,7 @@
 
     window.Nav.init(api);
     setupInfo();
+    renderCredits();
     render();
 
     try {
@@ -534,8 +555,19 @@
     markDone: markDone,
     toggleSkip: toggleSkip,
     rerender: render,
-    mapsSearch: MAPS_SEARCH
+    mapsSearch: MAPS_SEARCH,
+    media: function (key) { return key ? MEDIA[key] : undefined; },
+    lodging: function () { return (state.info['info-lodging'] || '').trim(); }
   };
+
+  function renderCredits() {
+    var short = function (s) { return s.length > 70 ? s.slice(0, 67) + '…' : s; };
+    els.credits.innerHTML = Object.keys(MEDIA).map(function (k) {
+      var m = MEDIA[k];
+      return '<li><a href="' + esc(m.page) + '" target="_blank" rel="noopener">' + esc(m.wikiTitle) + '</a> · ' + esc(short(m.author)) +
+        ' · <a href="' + esc(m.file) + '" target="_blank" rel="noopener">' + esc(m.license || 'licencia') + '</a></li>';
+    }).join('');
+  }
 
   window.Londres = { start: start, api: api };
 })();

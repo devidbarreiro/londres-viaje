@@ -141,6 +141,9 @@
 
   function state() { return api.state(); }
 
+  /* A leg that is done by bus or metro, not on foot: no walking route is drawn for it. */
+  function isTransitLeg(t) { return !!(t.bus || t.transit); }
+
   function fetchJson(url, ms) {
     var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ms) : null;
@@ -199,11 +202,18 @@
   function popupFor(s) {
     var box = document.createElement('div');
     box.className = 'popup';
+    var photo = api.media(s.m);
+    if (photo) {
+      var img = document.createElement('img');
+      img.src = photo.img;
+      img.alt = '';
+      box.appendChild(img);
+    }
     var h = document.createElement('h5');
     h.textContent = s.t;
     box.appendChild(h);
     var p = document.createElement('p');
-    p.textContent = (s.approx ? 'Ubicación aproximada. ' : '') + (s.n || '');
+    p.textContent = (s.approx ? 'Ubicación aproximada. ' : '') + (s.d || s.n || '');
     box.appendChild(p);
     if (!state().done[s.id]) {
       var b = document.createElement('button');
@@ -386,7 +396,7 @@
 
   function maybeFetchRoute() {
     var t = api.targetFor(curDay);
-    if (!t || t.bus || !pos || !inLondon(pos.ll) || routeBusy) return;
+    if (!t || isTransitLeg(t) || !pos || !inLondon(pos.ll) || routeBusy) return;
     var now = Date.now();
     var valid = route && route.id === t.id;
     var proj = valid ? project(pos.ll, route.coords, route.cum) : null;
@@ -464,6 +474,9 @@
 
     els.instr.hidden = true;
     els.done.classList.remove('hot');
+    var lodging = api.lodging();
+    els.home.hidden = !lodging;
+    if (lodging) els.home.href = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(lodging) + '&travelmode=transit';
 
     if (!t) {
       els.kicker.textContent = 'Día completado';
@@ -476,12 +489,12 @@
     }
 
     els.done.hidden = false; els.skip.hidden = false; els.walk.hidden = false; els.transit.hidden = false;
-    els.kicker.textContent = 'Siguiente parada' + (t.bus ? ' · bus ' + t.bus : '') + (t.approx ? ' · ubicación aproximada' : '');
+    els.kicker.textContent = 'Siguiente parada' + (t.bus ? ' · bus ' + t.bus : t.transit ? ' · en metro o bus' : '') + (t.approx ? ' · ubicación aproximada' : '');
     els.title.textContent = t.t;
     var dest = t.ll[0] + ',' + t.ll[1];
     els.walk.href = 'https://www.google.com/maps/dir/?api=1&destination=' + dest + '&travelmode=walking';
     els.transit.href = 'https://www.google.com/maps/dir/?api=1&destination=' + dest + '&travelmode=transit';
-    els.transit.classList.toggle('hot', !!t.bus);
+    els.transit.classList.toggle('hot', isTransitLeg(t));
 
     if (geoError === 1) {
       els.meta.textContent = '';
@@ -526,7 +539,7 @@
       els.done.classList.add('hot');
       setStatus('Pulsa «Hecha» para pasar a la siguiente parada.');
     } else {
-      els.meta.textContent = t.bus
+      els.meta.textContent = isTransitLeg(t)
         ? 'A ' + fmtDist(straight) + ' en línea recta'
         : fmtDist(hasRoute ? remaining : straight) + ' · ' + minutes + ' min a pie' + (hasRoute ? '' : ' (en línea recta)');
       showInstruction(t, hasRoute, proj);
@@ -536,10 +549,10 @@
 
   function showInstruction(t, hasRoute, proj) {
     var status = '';
-    if (t.bus) {
+    if (isTransitLeg(t)) {
       els.instr.hidden = false;
-      els.turn.textContent = 'BUS';
-      els.instrText.textContent = 'Coge el bus ' + t.bus + '. Pulsa «Transporte» para ver paradas y horarios desde donde estás.';
+      els.turn.textContent = t.bus ? 'BUS' : 'TfL';
+      els.instrText.textContent = (t.bus ? 'Coge el bus ' + t.bus + '. ' : 'Ve en metro o bus. ') + 'Pulsa «Transporte» para ver paradas y horarios desde donde estás.';
     } else if (hasRoute) {
       var next = null;
       for (var i = 1; i < route.steps.length; i++) {
@@ -618,6 +631,7 @@
       skip: document.getElementById('nav-skip'),
       walk: document.getElementById('nav-walk'),
       transit: document.getElementById('nav-transit'),
+      home: document.getElementById('nav-home'),
       fabLocate: document.getElementById('fab-locate'),
       fabFit: document.getElementById('fab-fit')
     };

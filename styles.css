@@ -239,3 +239,22 @@ textarea { min-height: 110px; resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   .bar > i, .compass svg { transition: none; }
 }
+
+/* Previews and descriptions */
+.stop-row { display: flex; align-items: flex-start; gap: 12px; }
+.stop-text { min-width: 0; flex: 1; }
+.stop-body p.desc { margin: 3px 0 0; color: var(--ink); font-size: 15px; }
+.stop-body p.tip { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.thumb { flex: none; width: 96px; height: 72px; border-radius: 10px; object-fit: cover; background: var(--rule); border: 1px solid var(--rule); }
+.tag.luces { color: var(--warn); border-color: currentColor; }
+.idea .idea-text { min-width: 0; flex: 1; }
+.idea .idea-text p { margin: 2px 0 0; }
+.idea .idea-text p.tip { font-size: 14px; }
+.idea .thumb { width: 84px; height: 64px; }
+.credits { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+.credits a { color: var(--muted); }
+.popup { width: 210px; }
+.popup img { display: block; width: 100%; height: 110px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
+@media (max-width: 380px) {
+  .thumb { width: 78px; height: 60px; }
+}
